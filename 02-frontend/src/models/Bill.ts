@@ -21,10 +21,10 @@ export type BillCreate = {
 }
 
 export type BillUpdate = {
-  subcategory?: number
-  account?: number
-  amount?: number
+  subcategory?: number | null
+  account?: number | null
+  amount?: number | null
   description?: string | null
-  occurred_at?: string
-  updated_at: string
+  occurred_at?: string | null
+  updated_at: Date
 }
