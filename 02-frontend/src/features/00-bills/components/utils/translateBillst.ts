@@ -30,7 +30,6 @@ const billTranslations : Record<Lan, Record<BillTranslationKey, string>> = {
     }
 }
 
-export const billTranslator = (key:BillTranslationKey) =>{
-    const lan = useLanContext().lan;
+export const billTranslator = (lan:Lan, key:BillTranslationKey) =>{
     return billTranslations[lan][key]
 }
