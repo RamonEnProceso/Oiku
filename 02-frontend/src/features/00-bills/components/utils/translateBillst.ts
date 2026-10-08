@@ -1,5 +1,4 @@
 import type { Lan } from "../../../../models/Lan"
-import { useLanContext } from "../../../shared/data/lanContext";
 
 type BillTranslationKey = "editBill"|"description"|"amount"|"date"|"category"|"subcategory"|"account"|"saving"|"save"|"noAccount";
 
