@@ -4,7 +4,7 @@ from app.schemas.bills import BillResponse, BillCreate, BillUpdate
 from app.schemas.subcategory import SubcategoryResponse
 from app.schemas.account import AccountResponse
 from sqlalchemy.orm import Session
-from app.crud.bills import get_bills, get_bill, create_bill, update_bill, delete_bill, get_bill_account, get_bill_subcategory, delete_all_bills, get_bills_month, get_bills_year, get_bills_by_range, get_bill_category, get_bills_subcategory_from_list, get_bills_category_from_list
+from app.crud.bills import get_bills, get_bill, create_bill, update_bill, delete_bill, get_bill_account, get_bill_subcategory, delete_all_bills, get_bills_month, get_bills_year, get_bills_by_range, get_bill_category, get_bills_by_category, get_bills_by_subcategory
 
 router = APIRouter(
     prefix="/bills",
@@ -85,7 +85,7 @@ def get_bills_by_year(year:int, db:Session = Depends(get_db)):
 
 ## Get by Category, Subcategory and Account
 
-@router.get("/{bill_id}/subcategory", response_model=SubcategoryResponse)
+@router.get("/{bill_id}/subcategory", response_model=list[BillResponse])
 def get_bill_subcategory_route(bill_id:int, db:Session = Depends(get_db)):
     bill = get_bill(db, bill_id)
     
@@ -98,7 +98,7 @@ def get_bill_subcategory_route(bill_id:int, db:Session = Depends(get_db)):
     return get_bill_subcategory(db, bill_id)
         
         
-@router.get("/{bill_id}/account", response_model=AccountResponse)
+@router.get("/{bill_id}/account", response_model=list[BillResponse])
 def get_bill_account_route(bill_id:int, db:Session = Depends(get_db)):
     bill = get_bill(db, bill_id)
     
@@ -111,7 +111,7 @@ def get_bill_account_route(bill_id:int, db:Session = Depends(get_db)):
     return get_bill_account(db, bill_id)
 
 
-@router.get("/{bill_id}/category", response_model=SubcategoryResponse)
+@router.get("/{bill_id}/category", response_model=list[BillResponse])
 def get_bill_category_route(bill_id:int, db:Session = Depends(get_db)):
     bill = get_bill(db, bill_id)
     
@@ -130,22 +130,8 @@ def get_bill_category_route(bill_id:int, db:Session = Depends(get_db)):
 
 @router.get("/byrange/{start}_{end}/category/{id}", response_model=list[BillResponse])
 def get_bills_by_range_route(start:str, end:str, id:int, db:Session = Depends(get_db)):
-    bills = get_bills_by_range(db, start, end)
-    if bills is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Bills not founded"
-        )
-
-    return get_bills_category_from_list(bills,id) 
+    return get_bills_by_category(db, start, end, id)
 
 @router.get("/byrange/{start}_{end}/subcategory/{id}", response_model=list[BillResponse])
 def get_bills_by_range_route(start:str, end:str, id:int, db:Session = Depends(get_db)):
-    bills = get_bills_by_range(db, start, end)
-    if bills is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Bills not founded"
-        )
-
-    return get_bills_subcategory_from_list(bills,id) 
+    return get_bills_by_subcategory(db, start, end, id)

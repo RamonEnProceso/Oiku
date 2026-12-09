@@ -139,18 +139,22 @@ def get_bill_category(db:Session, category_id:int):
     return db.execute(stmt).scalars().all()
 
 
-## From list
+## From range
 
-def get_bills_subcategory_from_list(bills: list[Bills], subcategory_id: int):
-    billssubcategory = []
-    for bill in bills:
-        if bill.subcategory.id == subcategory_id:
-            billssubcategory.append(bill)
-    return billssubcategory
+def get_bills_by_subcategory(db:Session, start, end, subcategory_id: int):
+    stmt = (
+        select(Bills)
+        .join(Bills.subcategory)
+        .where(Subcategory.id == subcategory_id)
+        .where(Bills.date >= start, Bills.date < end)
+    )
+    return db.scalars(stmt).all()
 
-def get_bills_category_from_list(bills: list[Bills], category_id: int):
-    billscategory = []
-    for bill in bills:
-        if bill.subcategory.category.id == category_id:
-            billscategory.append(bill)
-    return billscategory
+def get_bills_by_category(db:Session, start, end, category_id: int):
+    stmt = (
+        select(Bills)
+        .join(Bills.subcategory)
+        .where(Subcategory.category_id == category_id)
+        .where(Bills.date >= start, Bills.date < end)
+    )
+    return db.scalars(stmt).all()
