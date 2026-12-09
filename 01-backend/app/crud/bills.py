@@ -1,63 +1,14 @@
 from sqlalchemy import select, delete
 from sqlalchemy.orm import Session
-from app.models import Bills
+from app.models import Bills, Subcategory
 from app.schemas.bills import BillCreate, BillUpdate
 from datetime import datetime
 
-def create_bill(db: Session, bill: BillCreate):
-    billDB = Bills(
-        subcategory_id = bill.subcategory,
-        account_id = bill.account,
-        amount = bill.amount,
-        description = bill.description,
-        occurred_at = bill.occurred_at,
-        created_at = bill.created_at,
-        updated_at = bill.updated_at
-    )
-    db.add(billDB)
-    db.commit()
-    db.refresh(billDB)
-    return billDB
 
-def get_bills(db:Session):
-    stmt = select(Bills)
-    return db.execute(stmt).scalars().all()
 
-def get_bills_month(db:Session, year:int, month:int):
-    start = datetime(year, month, 1)
 
-    if month == 12:
-        end = datetime(year + 1, 1, 1)
-    else:
-        end = datetime(year, month + 1, 1)
 
-    stmt = select(Bills).where(
-        Bills.occurred_at >= start,
-        Bills.occurred_at < end
-    )
-
-    return db.execute(stmt).scalars().all()
-
-def get_bills_year(db:Session, year:int):
-    start = datetime(year, 1, 1)
-    end = datetime(year + 1 , 1, 1)
-
-    stmt = select(Bills).where(
-        Bills.occurred_at >= start,
-        Bills.occurred_at < end
-    )
-
-    return db.execute(stmt).scalars().all()
-
-def get_bills_by_range(db:Session, start:str, end:str):
-    dateStart = datetime.strptime(start, '%Y-%m-%d')
-    dateEnd = datetime.strptime(end, '%Y-%m-%d')
-    
-    stmt = select(Bills).where(
-        Bills.occurred_at >= dateStart,
-        Bills.occurred_at < dateEnd
-    )
-    return db.execute(stmt).scalars().all()
+## CRUD 
 
 def get_bill(db:Session, bill_id: int):
     return db.get(Bills, bill_id)
@@ -97,8 +48,75 @@ def delete_all_bills (db: Session):
     
     return True
 
-def get_bill_subcategory(db:Session, bill_id:int):
-    bill = db.get(Bills, bill_id)
+
+def create_bill(db: Session, bill: BillCreate):
+    billDB = Bills(
+        subcategory_id = bill.subcategory,
+        account_id = bill.account,
+        amount = bill.amount,
+        description = bill.description,
+        occurred_at = bill.occurred_at,
+        created_at = bill.created_at,
+        updated_at = bill.updated_at
+    )
+    db.add(billDB)
+    db.commit()
+    db.refresh(billDB)
+    return billDB
+
+def get_bills(db:Session):
+    stmt = select(Bills)
+    return db.execute(stmt).scalars().all()
+
+
+
+
+
+## By Time
+
+def get_bills_month(db:Session, year:int, month:int):
+    start = datetime(year, month, 1)
+
+    if month == 12:
+        end = datetime(year + 1, 1, 1)
+    else:
+        end = datetime(year, month + 1, 1)
+
+    stmt = select(Bills).where(
+        Bills.occurred_at >= start,
+        Bills.occurred_at < end
+    )
+
+    return db.execute(stmt).scalars().all()
+
+def get_bills_year(db:Session, year:int):
+    start = datetime(year, 1, 1)
+    end = datetime(year + 1 , 1, 1)
+
+    stmt = select(Bills).where(
+        Bills.occurred_at >= start,
+        Bills.occurred_at < end
+    )
+
+    return db.execute(stmt).scalars().all()
+
+def get_bills_by_range(db:Session, start:str, end:str):
+    dateStart = datetime.strptime(start, '%Y-%m-%d')
+    dateEnd = datetime.strptime(end, '%Y-%m-%d')
+    
+    stmt = select(Bills).where(
+        Bills.occurred_at >= dateStart,
+        Bills.occurred_at < dateEnd
+    )
+    return db.execute(stmt).scalars().all()
+
+
+
+
+
+## By filter
+def get_bill_subcategory(db:Session, subcategory_id:int):
+    bill = db.get(Bills, subcategory_id)
     if bill is None:
         return None
     
@@ -110,3 +128,29 @@ def get_bill_account(db:Session, bill_id:int):
         return None
     
     return bill.account
+
+def get_bill_category(db:Session, category_id:int):
+    stmt = (
+        select(Bills)
+        .join(Bills.subcategory)
+        .where(Subcategory.category_id == category_id)
+    )
+
+    return db.execute(stmt).scalars().all()
+
+
+## From list
+
+def get_bills_subcategory_from_list(bills: list[Bills], subcategory_id: int):
+    billssubcategory = []
+    for bill in bills:
+        if bill.subcategory.id == subcategory_id:
+            billssubcategory.append(bill)
+    return billssubcategory
+
+def get_bills_category_from_list(bills: list[Bills], category_id: int):
+    billscategory = []
+    for bill in bills:
+        if bill.subcategory.category.id == category_id:
+            billscategory.append(bill)
+    return billscategory
