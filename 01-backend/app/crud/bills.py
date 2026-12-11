@@ -1,4 +1,4 @@
-from sqlalchemy import select, delete
+from sqlalchemy import select, delete, func
 from sqlalchemy.orm import Session
 from app.models import Bills, Subcategory
 from app.schemas.bills import BillCreate, BillUpdate
@@ -141,20 +141,29 @@ def get_bill_category(db:Session, category_id:int):
 
 ## From range
 
-def get_bills_by_subcategory(db:Session, start, end, subcategory_id: int):
-    stmt = (
-        select(Bills)
-        .join(Bills.subcategory)
-        .where(Subcategory.id == subcategory_id)
-        .where(Bills.date >= start, Bills.date < end)
-    )
-    return db.scalars(stmt).all()
+def _bills_with_sum(db: Session, start, end, condition):
+    dateStart = datetime.strptime(start, '%Y-%m-%d')
+    dateEnd = datetime.strptime(end, '%Y-%m-%d')
+    
+    filters = (condition, Bills.occurred_at >= dateStart, Bills.occurred_at < dateEnd)
 
-def get_bills_by_category(db:Session, start, end, category_id: int):
-    stmt = (
-        select(Bills)
+    bills = db.scalars(
+        select(Bills).join(Bills.subcategory).where(*filters)
+    ).all()
+
+    total = db.scalar(
+        select(func.coalesce(func.sum(Bills.amount), 0))
+        .select_from(Bills)
         .join(Bills.subcategory)
-        .where(Subcategory.category_id == category_id)
-        .where(Bills.date >= start, Bills.date < end)
+        .where(*filters)
     )
-    return db.scalars(stmt).all()
+
+    return {"bills": bills, "total": total}
+
+
+def get_bills_by_subcategory(db: Session, start, end, subcategory_id: int):
+    return _bills_with_sum(db, start, end, Subcategory.id == subcategory_id)
+
+
+def get_bills_by_category(db: Session, start, end, category_id: int):
+    return _bills_with_sum(db, start, end, Subcategory.category_id == category_id)
