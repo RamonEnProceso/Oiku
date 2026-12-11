@@ -1,8 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from app.db.dependencies import get_db
-from app.schemas.bills import BillResponse, BillCreate, BillUpdate
-from app.schemas.subcategory import SubcategoryResponse
-from app.schemas.account import AccountResponse
+from app.schemas.bills import BillResponse, BillCreate, BillUpdate, BillSumResponse
 from sqlalchemy.orm import Session
 from app.crud.bills import get_bills, get_bill, create_bill, update_bill, delete_bill, get_bill_account, get_bill_subcategory, delete_all_bills, get_bills_month, get_bills_year, get_bills_by_range, get_bill_category, get_bills_by_category, get_bills_by_subcategory
 
@@ -128,10 +126,10 @@ def get_bill_category_route(bill_id:int, db:Session = Depends(get_db)):
 ## Get from list
 
 
-@router.get("/byrange/{start}_{end}/category/{id}", response_model=list[BillResponse])
-def get_bills_by_range_route(start:str, end:str, id:int, db:Session = Depends(get_db)):
+@router.get("/byrange/{start}_{end}/category/{id}", response_model=BillSumResponse)
+def get_bills_by_range_category_route(start:str, end:str, id:int, db:Session = Depends(get_db)):
     return get_bills_by_category(db, start, end, id)
 
-@router.get("/byrange/{start}_{end}/subcategory/{id}", response_model=list[BillResponse])
-def get_bills_by_range_route(start:str, end:str, id:int, db:Session = Depends(get_db)):
+@router.get("/byrange/{start}_{end}/subcategory/{id}", response_model=BillSumResponse)
+def get_bills_by_range_subcategory_route(start:str, end:str, id:int, db:Session = Depends(get_db)):
     return get_bills_by_subcategory(db, start, end, id)
