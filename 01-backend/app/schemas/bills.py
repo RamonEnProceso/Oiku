@@ -33,3 +33,6 @@ class BillResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
     
+class BillSumResponse(BaseModel):
+    bills: list[BillResponse]
+    total: Decimal
